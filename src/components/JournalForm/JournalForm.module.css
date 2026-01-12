@@ -1,0 +1,27 @@
+input,
+textarea {
+  border: none;
+  background: none;
+  border-bottom: 1px solid #333333;
+}
+.journal-form {
+  padding: 50px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.invalid {
+  border: solid 1px red;
+  background-color: rgb(198, 126, 126);
+}
+
+.input-title {
+  font-family: Source Sans Pro;
+  font-style: SemiBold;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 40px;
+  letter-spacing: 0%;
+  text-align: left;
+}
