@@ -1,76 +1,139 @@
 import styles from './JournalForm.module.css';
 import cn from 'classnames';
-import { useState } from 'react';
-
+import { useEffect, useReducer, useRef, useContext } from 'react';
 import Button from '../Button/Button';
+import { INITIAL_STATE, formReducer } from './JournalForm.sate';
+import { Input } from '../Input/input';
+import { UserContext } from '../../context/user.context';
 
-export function JournalForm({ onSubmit }) {
-  const [formValidState, setFormValidState] = useState({
-    title: true,
-    date: true,
-    post: true,
-  });
+export function JournalForm({ onSubmit, data, onDelete }) {
+  const [formState, dispatchForm] = useReducer(formReducer, INITIAL_STATE);
+  const { isValid, isFormReadyToSubmit, values } = formState;
+  const titleRef = useRef();
+  const dateRef = useRef();
+  const postRef = useRef();
+  const { userId } = useContext(UserContext);
+
+  const focusError = (isValid) => {
+    switch (true) {
+      case !isValid.title:
+        titleRef.current.focus();
+        break;
+      case !isValid.date:
+        dateRef.current.focus();
+        break;
+      case !isValid.post:
+        postRef.current.focus();
+        break;
+    }
+  };
+
+  useEffect(() => {
+    if (!data) {
+      dispatchForm({ type: 'CLEAR' });
+      dispatchForm({ type: 'SET_VALUE', payload: { userId } });
+    }
+    dispatchForm({ type: 'SET_VALUE', payload: { ...data } });
+  }, [data]);
+
+  useEffect(() => {
+    let timerId;
+    if (!isValid.date || !isValid.title || !isValid.post) {
+      focusError(isValid);
+      timerId = setTimeout(() => {
+        dispatchForm({ type: 'RESET_VALIDITY' });
+      }, 2000);
+    }
+    return () => clearTimeout(timerId);
+  }, [isValid]);
+
+  useEffect(() => {
+    if (isFormReadyToSubmit) {
+      onSubmit(values);
+      dispatchForm({ type: 'CLEAR' });
+      dispatchForm({ type: 'SET_VALUE', payload: { userId } });
+    }
+  }, [isFormReadyToSubmit, onSubmit, values, userId]);
+
+  useEffect(() => {
+    dispatchForm({ type: 'SET_VALUE', payload: { userId } });
+  }, [userId]);
 
   const addJournalItem = (e) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
-    const formProps = Object.fromEntries(formData);
-    let isFormValid = true;
-    if (!formProps.title?.trim().length) {
-      setFormValidState((state) => ({ ...state, title: false }));
-      isFormValid = false;
-    } else {
-      setFormValidState((state) => ({ ...state, title: true }));
-    }
-    if (!formProps.post?.trim().length) {
-      setFormValidState((state) => ({ ...state, post: false }));
-      isFormValid = false;
-    } else {
-      setFormValidState((state) => ({ ...state, post: true }));
-    }
-    if (!formProps.date) {
-      setFormValidState((state) => ({ ...state, date: false }));
-      isFormValid = false;
-    } else {
-      setFormValidState((state) => ({ ...state, date: true }));
-    }
-    if (!isFormValid) return;
-    onSubmit(formProps);
+    dispatchForm({ type: 'SUBMIT' });
+  };
+
+  const onChange = (e) => {
+    dispatchForm({
+      type: 'SET_VALUE',
+      payload: { [e.target.name]: e.target.value },
+    });
+  };
+
+  const deleteJournalItem = () => {
+    onDelete(data.id);
+    dispatchForm({ type: 'CLEAR' });
+    dispatchForm({ type: 'SET_VALUE', payload: { userId } });
   };
 
   return (
     <form className={styles['journal-form']} onSubmit={addJournalItem}>
       <div>
-        <input
+        <Input
           type='text'
           name='title'
-          className={`${styles['input-title']} ${
-            formValidState.date ? '' : styles['invalid']
-          }`}
+          ref={titleRef}
+          value={values.title}
+          onChange={onChange}
+          appearance='title'
+          isValid={isValid.title}
         />
+        {data?.id && (
+          <button
+            className={styles['delete']}
+            type='button'
+            onClick={deleteJournalItem}
+          >
+            <img src='/archive.svg' alt='Кнопка удалить' />
+          </button>
+        )}
       </div>
       <div>
         <label htmlFor='data'>
           <img src='/calendar.svg' alt='Иконка календарь' />
           <span>Дата</span>
         </label>
-        <input
+        <Input
           type='date'
           name='date'
           id='data'
-          className={`${styles['input']} ${
-            formValidState.date ? '' : styles['invalid']
-          }`}
+          value={
+            values.date ? new Date(values.date).toISOString().slice(0, 10) : ''
+          }
+          onChange={onChange}
+          ref={dateRef}
+          isValid={isValid.date}
         />
       </div>
-      <input type='text' name='tag' cols='30' rows='10' />
+      <Input
+        type='text'
+        name='tag'
+        onChange={onChange}
+        value={values.tag}
+        cols='30'
+        rows='10'
+      />
       <textarea
         className={cn(styles['input'], {
-          [styles['invalid']]: !formValidState.post,
+          [styles['invalid']]: !isValid.post,
         })}
         name='post'
+        value={values.post}
+        onChange={onChange}
+        ref={postRef}
       ></textarea>
-      <Button text='Сохранить' />
+      <Button>Сохранить</Button>
     </form>
   );
 }

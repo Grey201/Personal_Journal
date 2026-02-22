@@ -1,9 +1,13 @@
 import './Button.css';
+import { memo } from 'react';
 
-export default function Button({ text, onClick }) {
+function Button({ children, onClick }) {
+  console.log('button');
   return (
     <button className='button accent' onClick={onClick}>
-      {text}
+      {children}
     </button>
   );
 }
+
+export default memo(Button);

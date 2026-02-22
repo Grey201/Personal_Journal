@@ -1,0 +1,24 @@
+.button {
+  border-radius: 6px;
+  padding: 8px 30px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.25s;
+  font-size: 16px;
+  border: none;
+}
+
+.accent {
+  background: #312685;
+}
+
+.accent:hover {
+  border-color: #222096;
+}
+
+.select {
+  padding: 10px;
+  border: 1px solid #323232;
+  background: none;
+  color: inherit;
+}
