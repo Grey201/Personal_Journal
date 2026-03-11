@@ -2,8 +2,8 @@ import styles from './JournalForm.module.css';
 import cn from 'classnames';
 import { useEffect, useReducer, useRef, useContext } from 'react';
 import Button from '../Button/Button';
-import { INITIAL_STATE, formReducer } from './JournalForm.sate';
-import { Input } from '../Input/input';
+import { INITIAL_STATE, formReducer } from './JournalForm.state';
+import { Input } from '../Input/Input';
 import { UserContext } from '../../context/user.context';
 
 export function JournalForm({ onSubmit, data, onDelete }) {
@@ -79,7 +79,7 @@ export function JournalForm({ onSubmit, data, onDelete }) {
 
   return (
     <form className={styles['journal-form']} onSubmit={addJournalItem}>
-      <div>
+      <div className={styles['wrapper']}>
         <Input
           type='text'
           name='title'
@@ -99,15 +99,17 @@ export function JournalForm({ onSubmit, data, onDelete }) {
           </button>
         )}
       </div>
-      <div>
-        <label htmlFor='data'>
+
+      <div className={styles['wrapper']}>
+        <label htmlFor='date'>
           <img src='/calendar.svg' alt='Иконка календарь' />
           <span>Дата</span>
         </label>
         <Input
+          appearance='text'
           type='date'
           name='date'
-          id='data'
+          id='date'
           value={
             values.date ? new Date(values.date).toISOString().slice(0, 10) : ''
           }
@@ -116,14 +118,22 @@ export function JournalForm({ onSubmit, data, onDelete }) {
           isValid={isValid.date}
         />
       </div>
-      <Input
-        type='text'
-        name='tag'
-        onChange={onChange}
-        value={values.tag}
-        cols='30'
-        rows='10'
-      />
+      <div className={styles['wrapper']}>
+        <label htmlFor='tag'>
+          <img src='/folder.svg' alt='Иконка тег' />
+          <span>Метки</span>
+        </label>
+        <Input
+          appearance='text'
+          type='text'
+          name='tag'
+          id='tag'
+          onChange={onChange}
+          value={values.tag}
+          cols='30'
+          rows='10'
+        />
+      </div>
       <textarea
         className={cn(styles['input'], {
           [styles['invalid']]: !isValid.post,
@@ -132,6 +142,7 @@ export function JournalForm({ onSubmit, data, onDelete }) {
         value={values.post}
         onChange={onChange}
         ref={postRef}
+        rows='8'
       ></textarea>
       <Button>Сохранить</Button>
     </form>

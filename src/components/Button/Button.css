@@ -10,6 +10,8 @@
 
 .accent {
   background: #312685;
+  color: var(--color);
+  align-self: flex-start;
 }
 
 .accent:hover {

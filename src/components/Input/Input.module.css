@@ -1,22 +1,28 @@
-input {
-  font-family: Source Sans Pro;
-  font-style: SemiBold;
-
+.input,
+.input-title {
+  font-family: inherit;
   font-weight: 600;
-  line-height: 40px;
-  letter-spacing: 0%;
-  text-align: left;
+  font-size: 14px;
+  color: var(--color);
   border: none;
   background: none;
-  border-bottom: 1px solid #333333;
-  color: azure; /*временно*/
+  border-bottom: 1px solid #323232;
+  width: 100%;
 }
 
 .input-title {
   font-size: 32px;
+  margin-right: 20px;
 }
 
 .invalid {
   border: solid 1px red;
   background-color: rgb(198, 126, 126);
+}
+
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(2) sepia(0) saturate(0);
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
 }

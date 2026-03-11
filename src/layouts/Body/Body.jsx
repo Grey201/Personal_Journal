@@ -1,5 +1,5 @@
-import './Body';
+import './Body.css';
 
 export function Body({ children }) {
-	return <div className='body'>{children}</div>;
+  return <div className='body'>{children}</div>;
 }
