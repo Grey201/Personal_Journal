@@ -1,14 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 export function useLocalStorage(key) {
-  const [data, setData] = useState([]);
-
-  useEffect(() => {
+  const [data, setData] = useState(() => {
     const res = JSON.parse(localStorage.getItem(key));
-    if (res) {
-      setData(res);
-    }
-  }, []);
+    return res || [];
+  });
 
   const saveData = (newData) => {
     localStorage.setItem(key, JSON.stringify(newData));
